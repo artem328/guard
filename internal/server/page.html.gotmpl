@@ -1,0 +1,133 @@
+{{- define "layout" -}}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width,initial-scale=1.0,maximum-scale=3.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>{{ .Title }}</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #f4f6f8;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .box {
+            background-color: #ffffff;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+            width: 360px;
+        }
+        {{ .CSS }}
+    </style>
+</head>
+<body>
+    <div class="box">{{ .Content }}</div>
+</body>
+</html>
+{{- end -}}
+
+{{- define "auth.css" -}}
+label {
+    display: block;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+    color: #333;
+}
+input[type="text"],
+input[type="password"] {
+    width: 100%;
+    padding: 0.5rem;
+    margin-top: 0.25rem;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 1rem;
+}
+button[type="submit"] {
+    width: 100%;
+    padding: 0.6rem;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+button[type="submit"]:hover {
+    background-color: #0056b3;
+}
+.note {
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    color: #666;
+    text-align: center;
+}
+{{- end -}}
+
+{{- define "auth.html" -}}
+<form action="{{ .Action }}" method="POST" enctype="application/x-www-form-urlencoded">
+    <label>
+        Username
+        <input type="text" name="username"/>
+    </label>
+    <label>
+        Password
+        <input type="password" name="password"/>
+    </label>
+    <input type="hidden" name="redirect" value="{{ .RedirectURL }}" />
+    <button type="submit">Login</button>
+    <div class="note">and redirect to {{ .RedirectURL }}</div>
+</form>
+{{- end -}}
+
+{{- define "session.css" -}}
+.row {
+    font-size: 1rem;
+    color: #333;
+    margin-bottom: 1rem;
+}
+button[type="submit"] {
+    width: 100%;
+    padding: 0.6rem;
+    background-color: #dc3545; /* Red for logout */
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+button[type="submit"]:hover {
+    background-color: #a71d2a;
+}
+#expires {
+    font-weight: 500;
+    color: #555;
+}
+{{- end -}}
+
+{{- define "session.html" -}}
+<div class="row">Login: <strong>{{ .Login }}</strong></div>
+<div class="row">Expiration time: <span id="expires"></span></div>
+<form action="{{ .Action }}" method="POST">
+    <input type="hidden" name="logout" value="1" />
+    <button type="submit">Logout</button>
+</form>
+<script>
+    (() => {
+        const c = document.getElementById("expires")
+        const t = new Date("{{ .ExpiresAt }}")
+        c.innerText = t.toLocaleString()
+    })()
+</script>
+{{- end -}}
